@@ -118,9 +118,6 @@ section{padding-block:clamp(56px,8vw,104px);border-top:1px solid var(--line)}
 .item p{color:var(--soft);margin-top:10px;max-width:52ch}
 .item .meta{font-size:14px;color:var(--soft);margin-top:14px}
 .item .meta a{color:var(--ink)}
-.strip{display:flex;gap:6px;margin-top:18px;max-width:260px}
-.strip span{flex:1;aspect-ratio:3/4;border-radius:4px;background:#f6d3de;position:relative;overflow:hidden}
-.strip span::after{content:"";position:absolute;left:28%;top:26%;width:44%;height:44%;border-radius:50%;background:#e99ab4}
 
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
@@ -228,6 +225,29 @@ main,footer{position:relative;z-index:1}
 .shots figcaption b{display:block;font-weight:600}
 .shots figcaption span{color:var(--soft)}
 @media(max-width:680px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.shots .guide{grid-column:1/-1}}
+
+/* Milesue's Booth feature */
+.feature{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);border-top:1px solid var(--line);padding:28px 0 48px;align-items:start}
+.feature .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.feature h3{font-size:28px;letter-spacing:-.03em}
+.feature p{color:var(--soft);margin-top:12px;max-width:54ch}
+.feats{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;max-width:56ch}
+.feats li{position:relative;padding-left:22px;line-height:1.5}
+.feats li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;background:var(--accent)}
+.feature .meta{font-size:14px;margin-top:18px}
+.flinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.bshots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.64fr) minmax(0,1fr);gap:18px;align-items:start}
+.bshots figure{margin:0}
+.bshots .phone{border-radius:24px;padding:6px}
+.phone img{display:block;width:100%;aspect-ratio:9/19;object-fit:cover;object-position:top;border-radius:19px;background:#111}
+.paper{border-radius:4px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(16,38,28,.6);transform:rotate(-1.5deg);margin-top:6px}
+.paper img{display:block;width:100%;height:auto}
+.bshots figcaption{margin-top:12px;font-size:14px;line-height:1.45}
+.bshots figcaption b{display:block;font-weight:600}
+.bshots figcaption span{color:var(--soft)}
+#more{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:960px){.feature{grid-template-columns:minmax(0,1fr)}#more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){#more{grid-template-columns:minmax(0,1fr)}.bshots{gap:12px}.bshots figcaption{font-size:13px}.bshots figcaption span{display:none}.bshots .phone{border-radius:16px;padding:4px}.bshots .phone img{border-radius:12px}}
 
 
 /* lightbox */
@@ -453,13 +473,39 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
   <section id="booth">
     <div class="wrap">
       <div class="shead"><h2>More projects</h2><p>Things I build on my own time, mostly to solve small problems I or the people around me have.</p></div>
-      <div class="grid2" id="more">
-        <article class="item">
+      <article class="feature">
+        <div class="ftext">
           <div class="row"><h3>Milesue's Booth</h3><span class="st"><i></i>Live · 2026</span></div>
-          <p>A free online photobooth. Most photobooth sites charge a fee just to save your picture, so I made one where you take photos in the browser and download them for free. It has a pink 8-bit look with cat and frog mascots.</p>
-          <div class="strip" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-          <p class="meta">Web · Deployed on Vercel · <a href="https://github.com/Hmmentos/litrato" target="_blank" rel="noopener">Source on GitHub</a></p>
-        </article>
+          <p>A free 8-bit photobooth that runs in the browser. Most photobooth sites charge a fee just to save your picture, so I built one with no fees and no watermark. An orange cat and a frog host it in a pink pixel night city.</p>
+          <ul class="feats">
+            <li>Six layouts, from a Polaroid to an 8-cut strip. It takes 2 extra shots so you can pick your best.</li>
+            <li>An 8-bit countdown with sound, and a flash that uses the phone's torch or lights up the screen.</li>
+            <li>Pixel stickers and Filipino meme words (SANA ALL, LODI…) you can drag, resize and turn.</li>
+            <li>A QR code, so everyone in the photo can save the strip on their own phone.</li>
+            <li>Photos stay on the device. Nothing is uploaded unless the user chooses the QR code.</li>
+          </ul>
+          <p class="meta">HTML, CSS, JavaScript · Canvas · Supabase Storage · Vercel</p>
+          <div class="flinks">
+            <a class="btn solid" href="https://milesues-booth.vercel.app" target="_blank" rel="noopener">Try it live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a class="btn" href="https://github.com/Hmmentos/litrato" target="_blank" rel="noopener">Source on GitHub</a>
+          </div>
+        </div>
+        <div class="bshots">
+          <figure>
+            <div class="phone"><img data-lb src="images/booth-layout.jpg" alt="Milesue's Booth on a phone: the Pick a layout screen with the cat and frog mascots" loading="lazy"></div>
+            <figcaption><b>Pick a layout</b><span>Every screen is styled like a little 8-bit program window.</span></figcaption>
+          </figure>
+          <figure class="sstrip">
+            <div class="paper"><img data-lb data-full="images/full/booth-strip.jpg" src="images/booth-strip.jpg" alt="A finished 4 cut photo strip with pixel stickers and the caption Ready for OJT" loading="lazy"></div>
+            <figcaption><b>The saved strip</b><span>A real 4 cut strip from the booth, with stickers and a caption.</span></figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img data-lb src="images/booth-stickers.jpg" alt="The sticker panel with pixel art and Filipino meme word stickers" loading="lazy"></div>
+            <figcaption><b>Stickers</b><span>All the pixel art is drawn in code, not image files.</span></figcaption>
+          </figure>
+        </div>
+      </article>
+      <div class="grid2" id="more">
         <article class="item">
           <div class="row"><h3>AR Tattoo Try-On</h3><span class="st wip"><i></i>In progress</span></div>
           <p>A web version of my capstone AR work, so anyone can try a design on their skin from a link, without installing an app.</p>
@@ -572,7 +618,7 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
           <div class="hd"><b>Milesue's Booth: Online Photobooth</b><span>2026</span></div>
           <ul>
             <li>A free photobooth website where users take photos in the browser and download them without paying.</li>
-            <li>Live on Vercel; code on GitHub (github.com/Hmmentos/litrato).</li>
+            <li>Live at milesues-booth.vercel.app; code on GitHub (github.com/Hmmentos/litrato).</li>
           </ul>
         </div>
       </div>
