@@ -100,7 +100,7 @@ section{padding-block:clamp(56px,8vw,104px);border-top:1px solid var(--line)}
 .body p+p{margin-top:14px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
 .steps figure{margin:0;background:var(--paper);border-radius:6px;padding:14px}
-.steps svg{width:100%;height:auto;display:block}
+.steps img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:4px}
 .steps figcaption{margin-top:12px;font-size:15px;line-height:1.45}
 .steps figcaption b{display:block;font-weight:600}
 .steps figcaption span{color:var(--soft)}
@@ -392,33 +392,16 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
           <p>The AR part of the app. The customer draws a small |&gt;| marker on their skin with a pen, points the phone camera at it, and sees the chosen design on their body in real time, with an estimate of its size.</p>
           <div class="steps">
             <figure>
-              <svg viewBox="0 0 200 150" aria-hidden="true">
-                <path d="M40 150 C55 95 60 40 70 0 L132 0 C140 40 146 95 160 150Z" fill="#e8c3a5"/>
-                <rect x="78" y="50" width="44" height="52" fill="none" stroke="#2d6a4f" stroke-width="1.4" stroke-dasharray="4 4"/>
-                <g transform="translate(0 0)" fill="none" stroke="#10261c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M86 61 V91 M114 61 V91 M94 65 L105 76 L94 87"/></g><g fill="#2d6a4f"><circle cx="86" cy="61" r="3.6"/><circle cx="114" cy="61" r="3.6"/><circle cx="114" cy="91" r="3.6"/><circle cx="86" cy="91" r="3.6"/></g><g font-family="Geist,sans-serif" font-size="9" font-weight="600" fill="#2d6a4f"><text x="76" y="58">1</text><text x="119" y="58">2</text><text x="119" y="101">3</text><text x="76" y="101">4</text></g>
-              </svg>
-              <figcaption><b>1. Detect</b><span>A YOLOv8 model finds the four bar ends of the marker, numbered 1 to 4.</span></figcaption>
+              <img data-lb data-full="images/full/step-detect.jpg" src="images/step-detect.jpg" alt="Rose design on an upper arm inside the green frame where the app found the marker" loading="lazy">
+              <figcaption><b>1. Detect</b><span>A YOLOv8 model finds the |&gt;| marker on the skin. The green frame shows where the design will go.</span></figcaption>
             </figure>
             <figure>
-              <svg viewBox="0 0 200 150" aria-hidden="true">
-                <path d="M40 150 C55 95 60 40 70 0 L132 0 C140 40 146 95 160 150Z" fill="#e8c3a5"/>
-                <g transform="translate(-12 10)" opacity=".25" fill="none" stroke="#10261c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M86 61 V91 M114 61 V91 M94 65 L105 76 L94 87"/></g>
-                <g transform="translate(2 -4)" fill="none" stroke="#10261c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M86 61 V91 M114 61 V91 M94 65 L105 76 L94 87"/></g>
-                <path d="M72 108 Q86 112 96 100" fill="none" stroke="#2d6a4f" stroke-width="1.6"/><path d="M96 100 l-8 1 m8 -1 l-2 7" stroke="#2d6a4f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-              </svg>
-              <figcaption><b>2. Track</b><span>OpenCV follows the marker frame by frame as the person moves.</span></figcaption>
+              <img data-lb data-full="images/full/step-place.jpg" src="images/step-place.jpg" alt="Geisha design fitted onto a thigh in the live camera view" loading="lazy">
+              <figcaption><b>2. Track and place</b><span>OpenCV keeps following the marker as the person moves, and the design is fitted onto the skin.</span></figcaption>
             </figure>
             <figure>
-              <svg viewBox="0 0 200 150" aria-hidden="true">
-                <path d="M40 150 C55 95 60 40 70 0 L132 0 C140 40 146 95 160 150Z" fill="#e8c3a5"/>
-                <g fill="none" stroke="#10261c" stroke-width="2.2" stroke-linecap="round">
-                  <path d="M100 48 C88 58 88 74 100 82 C112 74 112 58 100 48Z"/>
-                  <path d="M100 82 V110 M100 96 C92 92 86 94 82 100 M100 102 C108 98 114 100 118 106"/>
-                </g>
-                <rect x="66" y="118" width="68" height="20" rx="10" fill="#f3f7f1"/>
-                <text x="100" y="132" text-anchor="middle" font-family="Geist,sans-serif" font-size="11" font-weight="600" fill="#2d6a4f">≈ 2.4 in</text>
-              </svg>
-              <figcaption><b>3. Place</b><span>The design is warped onto the skin and its size shown in inches.</span></figcaption>
+              <img data-lb data-full="images/full/step-size.jpg" src="images/step-size.jpg" alt="Butterfly design on a forearm with width and height labels in centimeters and a ruler" loading="lazy">
+              <figcaption><b>3. Measure</b><span>The app shows the design's width and height in centimeters, so the customer knows the real size.</span></figcaption>
             </figure>
           </div>
         </div>
