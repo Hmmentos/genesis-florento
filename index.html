@@ -829,52 +829,91 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
 
   /* ---------- motorbikes: sport bike, scooter, underbone ---------- */
   const BIKES = {
-    sport: { w: 25, h: 15, wheel: 7, wheels: [2, 16], speed: [1.6, 2.2], rows: [
-      "...........HHH...........",
-      "..........HHHHV..........",
-      ".......RRRRHHH...........",
-      "......RRRRRRSS...........",
-      "......PPPP...SS..WW......",
-      "...DDDPPPPBBBBBBBWW......",
-      "..DDBBBPPBBBBBBBBBBB.....",
-      "...DDBBBFFBBBBBBBBBBL....",
-      "....DD..KKKKKKBBBBB......"] },
-    scooter: { w: 22, h: 14, wheel: 5, wheels: [3, 15], speed: [.9, 1.3], rows: [
-      ".........HHH..........",
-      "........HHHHV.........",
-      "........RRRR..........",
-      ".......RRRRRSS.....W..",
-      ".......RRRR..SSS..BL..",
-      "......PPPPP.....BBB...",
-      "...BBBBBPPPP....BB....",
-      "..BBBBBBB.PPPPPBBB....",
-      "..BBBBBBBBBFFBBBBB....",
-      "...DDD.......DD......."] },
-    underbone: { w: 24, h: 15, wheel: 7, wheels: [2, 15], speed: [1.1, 1.6], rows: [
-      "..........HHH...........",
-      ".........HHHHV..........",
-      ".........RRRR...........",
-      "........RRRRRSS.....W...",
-      "........RRRR..SSS.BBL...",
-      "......BBPPPPP.....B.....",
-      "....DBBBBPPPPP...B......",
-      ".....DDB...PP...B.......",
-      "......D....FF..B........"] }
+    sport: { w: 30, h: 22, wheel: 7, wheels: [2, 19], speed: [1.6, 2.2], rows: [
+      "..............................",
+      "..............................",
+      "..............................",
+      "...............HHHH...........",
+      "..............HHHHHH..........",
+      "..............HHHVVV..........",
+      "........TTTT..HHHHHH..........",
+      ".......TTTTTTTTHHHH...WW......",
+      "......TTTTTTTTTTAA...WWW......",
+      "......TTTTTTTT...AAKGBB.......",
+      ".....PPPPPPPPP....BBBBBL......",
+      "...DDPPPPPPPPBBBBBBBBBBBL.....",
+      "..DDBBBBBBQQBBBBBBBBBBB.......",
+      "...DDBBBBBQQBBBBBBBBBB........",
+      ".....DDBBBQQBBKKKKBBB.........",
+      "..........FF..KKKK.B..........",
+      "...................B..........",
+      "..............................",
+      "..............................",
+      "..............................",
+      "..............................",
+      ".............................."] },
+    scooter: { w: 30, h: 22, wheel: 6, wheels: [3, 18], speed: [.9, 1.3], rows: [
+      "..........HHHH................",
+      ".........HHHHHH...............",
+      ".........HHSSSS...............",
+      ".........HHSSES...............",
+      ".........HHSSSS...............",
+      "..........SSSS................",
+      "..........TTTT.......W........",
+      ".........TTTTTTA....BW........",
+      ".........TTTTTTAA...BB........",
+      ".........TTTTTT.AA.BB.........",
+      ".........TTTTTT..AKBB.........",
+      "........PPPPPPPPP..BBL........",
+      ".....BBBPPPPPPPPP..BBB........",
+      "....BBBBBBB.....QQ.BBB........",
+      "...BBBBBBBB.....QQ.BB.........",
+      "...BBBBBBBBBBBBBFFBBB.........",
+      "....DDDDDDDDDDDDDDDDD.........",
+      "..............................",
+      "..............................",
+      "..............................",
+      "..............................",
+      ".............................."] },
+    underbone: { w: 30, h: 22, wheel: 7, wheels: [2, 20], speed: [1.1, 1.6], rows: [
+      "..........HHHH................",
+      ".........HHHHHH...............",
+      ".........HHSSSS...............",
+      ".........HHSSES...............",
+      ".........HHSSSS...............",
+      "..........SSSS................",
+      "..........TTTT................",
+      ".........TTTTTTA..............",
+      ".........TTTTTTAA.............",
+      ".........TTTTTT.AA............",
+      ".........TTTTTT..AKGG.........",
+      "........PPPPPPPPP..GBL........",
+      "....DDDDPPPPPPPPP...BBL.......",
+      "...DBBBBBBBB....QQ..B.........",
+      "..DDBBBBBBB.....QQ..B.........",
+      "....DBBBBB.KKKK.QQ...B........",
+      "......D....KKKK.FF...B........",
+      "..............FF......B.......",
+      "..............................",
+      "..............................",
+      "..............................",
+      ".............................."] }
   };
   const WHEEL7 = [
-    ["..KKK..", ".K...K.", "K..s..K", "K.sHs.K", "K..s..K", ".K...K.", "..KKK.."],
-    ["..KKK..", ".K...K.", "K.s.s.K", "K..H..K", "K.s.s.K", ".K...K.", "..KKK.."]];
-  const WHEEL5 = [
-    [".KKK.", "K.s.K", "KsHsK", "K.s.K", ".KKK."],
-    [".KKK.", "Ks.sK", "K.H.K", "Ks.sK", ".KKK."]];
+    ["..KKK..", ".K...K.", "K..s..K", "K.sMs.K", "K..s..K", ".K...K.", "..KKK.."],
+    ["..KKK..", ".K...K.", "K.s.s.K", "K..M..K", "K.s.s.K", ".K...K.", "..KKK.."]];
+  const WHEEL6 = [
+    [".KKKK.", "K.ss.K", "KsMMsK", "KsMMsK", "K.ss.K", ".KKKK."],
+    [".KKKK.", "Ks..sK", "K.MM.K", "K.MM.K", "Ks..sK", ".KKKK."]];
   function bikeFrames(type, look) {
     const def = BIKES[type];
-    const cols = { H: look.helmet, V: "#1b1b1b", R: look.T, S: look.S, P: look.P, F: look.F,
-                   B: look.bike, D: shade(look.bike, -.35), K: "#1b1b1b", W: "#cfe8ff", L: "#fff3b0", s: "#8d99ae" };
+    const cols = { H: look.helmet, V: "#1b1b1b", T: look.T, A: shade(look.T, -.15), S: look.S, E: "#141414",
+                   P: look.P, Q: shade(look.P, -.28), F: look.F, G: "#2b2d42",
+                   B: look.bike, D: shade(look.bike, -.35), K: "#1b1b1b", W: "#cfe8ff", L: "#fff3b0", s: "#8d99ae", M: "#6c757d" };
     const right = [0, 1].map(fr => {
       const g = Array.from({ length: def.h }, () => Array(def.w).fill("."));
       def.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") g[y][x] = ch; }));
-      const wheel = (def.wheel === 7 ? WHEEL7 : WHEEL5)[fr];
+      const wheel = (def.wheel === 7 ? WHEEL7 : WHEEL6)[fr];
       const top = def.h - def.wheel;
       def.wheels.forEach(wx => wheel.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") g[top + y][wx + x] = ch; })));
       return gridCanvas(g.map(r => r.join("")), cols);
@@ -902,6 +941,10 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
     const type = pick(["sport", "scooter", "underbone", "underbone", "scooter"]);
     const def = BIKES[type];
     const look = makeLook(); look.bike = pick(PAL.bike); look.helmet = pick(PAL.helmet);
+    const dist = (a, b) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+      return Math.abs((x >> 16) - (y >> 16)) + Math.abs(((x >> 8) & 255) - ((y >> 8) & 255)) + Math.abs((x & 255) - (y & 255)); };
+    for (let i = 0; i < 20 && (dist(look.T, look.bike) < 160 || dist(look.helmet, look.bike) < 160); i++) { look.T = pick(PAL.shirt); look.helmet = pick(PAL.helmet); }
+    look.A = shade(look.T, -.15);
     const dir = chance(.5) ? 1 : -1;
     const sp = def.speed[0] + rnd() * (def.speed[1] - def.speed[0]);
     bikes.push({ type, look, dir, x: dir > 0 ? -def.w - 4 : W + 4, y: 6 + rnd() * (H - def.h - 10), sp, t: 0, frames: bikeFrames(type, look), def });
