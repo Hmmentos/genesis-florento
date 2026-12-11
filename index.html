@@ -921,6 +921,68 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
     return { right, left: right.map(flip) };
   }
 
+  /* ---------- grass: tufts that sway in the wind (5 sway frames each) ---------- */
+  const GRASS = { light: "#8fbf72", mid: "#6fa35a", dark: "#4f7f45", flower: ["#fff7d6", "#ffe58f", "#ffc8dd"] };
+  const TUFT_SHAPES = [   // blade heights for a tuft: [x offset, height]
+    [[0, 2], [1, 3], [2, 2]],
+    [[0, 3], [2, 4], [4, 2]],
+    [[1, 2], [2, 3]],
+    [[0, 2], [1, 4], [2, 3], [3, 2]]
+  ];
+  function tuftFrames(shape, flower) {
+    const frames = [];
+    for (let sway = -2; sway <= 2; sway++) {
+      const c = document.createElement("canvas"); c.width = 9; c.height = 5;
+      const g = c.getContext("2d");
+      shape.forEach(([bx, h], i) => {
+        for (let y = 0; y < h; y++) {
+          const lean = Math.round(sway * (y / Math.max(1, h - 1)));       // top bends most
+          g.fillStyle = y === 0 ? GRASS.dark : y === h - 1 ? GRASS.light : GRASS.mid;
+          g.fillRect(2 + bx + lean, 4 - y, 1, 1);
+        }
+        if (flower && i === 1) { g.fillStyle = flower; g.fillRect(2 + bx + sway, 4 - h, 1, 1); }
+      });
+      frames.push(c);
+    }
+    return frames;
+  }
+  const TUFTS = [];
+  TUFT_SHAPES.forEach(sh => { TUFTS.push(tuftFrames(sh, null)); TUFTS.push(tuftFrames(sh, null)); });
+  GRASS.flower.forEach(f => TUFTS.push(tuftFrames(TUFT_SHAPES[1], f)));
+  let grass = [], ground = null;
+  function buildGrass() {
+    const gr = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+    grass = [];
+    const n = Math.round(W * H / 90);
+    for (let i = 0; i < n; i++) {
+      const isFlower = gr() < .06;
+      grass.push({ x: gr() * W, y: gr() * H, v: isFlower ? TUFT_SHAPES.length * 2 + Math.floor(gr() * GRASS.flower.length) : Math.floor(gr() * TUFT_SHAPES.length * 2), ph: gr() * 6.28 });
+    }
+    grass.sort((a, b) => a.y - b.y);
+    // static ground: soft darker patches and specks, drawn once
+    ground = document.createElement("canvas"); ground.width = cvs.width; ground.height = cvs.height;
+    const g = ground.getContext("2d");
+    for (let i = 0; i < Math.round(W * H / 900); i++) {
+      const cx = gr() * W, cy = gr() * H, r = 6 + gr() * 14;
+      g.fillStyle = "rgba(79,127,69,.10)";
+      for (let k = 0; k < r * 3; k++) {
+        const a = gr() * 6.28, d = Math.sqrt(gr()) * r;
+        g.fillRect(Math.round((cx + Math.cos(a) * d)) * S, Math.round((cy + Math.sin(a) * d * .6)) * S, S, S);
+      }
+    }
+  }
+  let wind = 0, gust = 0;
+  function drawGrass() {
+    ctx.drawImage(ground, 0, 0);
+    const t = frame;
+    for (const b of grass) {
+      // a slow wave rolls across the field, gusts push it harder
+      const w = Math.sin(t * .07 - b.x * .045 - b.y * .02 + b.ph * .15) * (1 + gust) + wind;
+      const sway = Math.max(-2, Math.min(2, Math.round(w)));
+      ctx.drawImage(TUFTS[b.v][sway + 2], Math.round((b.x - 2) * S), Math.round((b.y - 4) * S), 9 * S, 5 * S);
+    }
+  }
+
   /* ---------- world state ---------- */
   let W = 0, H = 0, S = 4, frame = 0, paused = false;
   let people = [], bikes = [], fx = [], scenes = [];
@@ -1016,6 +1078,7 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
     W = nw; H = nh;
     cvs.width = vw; cvs.height = vh;
     ctx.imageSmoothingEnabled = false;
+    buildGrass();
     const want = Math.max(10, Math.min(42, Math.round(W * H / 2400)));
     while (people.length < want) people.push(spawnPerson(rnd() * W, 4 + rnd() * (H - 22)));
     if (people.length > want) people = people.filter((p, i) => i < want || p.busy);
@@ -1027,6 +1090,8 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
   let nextBike = 90, nextSelfie = 120;
   function step() {
     frame++;
+    if (frame % 150 === 0) gust = rnd() < .4 ? .8 + rnd() * .7 : 0;
+    gust *= .995; wind = Math.sin(frame * .004) * .6;
     for (const p of people) {
       p.t++;
       if (p.t % ANIM[p.kind] === 0) p.f = (p.f + 1) % p.frames.right.length;
@@ -1131,6 +1196,7 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
   }
   function render() {
     ctx.clearRect(0, 0, cvs.width, cvs.height);
+    drawGrass();
     // exhaust
     for (const f of fx) { ctx.fillStyle = "rgba(140,150,160," + (0.5 * (1 - f.t / f.life)) + ")"; ctx.fillRect(sx(f.x), sx(f.y), S * (f.t > 8 ? 2 : 1), S * (f.t > 8 ? 2 : 1)); }
     const all = [...people.map(p => ({ o: p, y: p.y + 16, k: 0 })), ...bikes.map(b => ({ o: b, y: b.y + b.def.h, k: 1 }))].sort((m, n) => m.y - n.y);
