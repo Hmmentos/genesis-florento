@@ -708,17 +708,22 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
 
 <script>
 {
-  /* ---------- Pixel crowd: sprite-animated background at ~10 fps ---------- */
-  const FPS = 10;                       // game tick rate (8–12)
+  /* ---------- Pixel crowd: sprite-animated background, 30 fps game loop ----------
+     World is measured in "art pixels" (1 art px = S screen px). Sprites are drawn
+     once into tiny canvases, then scaled up with smoothing off. Positions are kept
+     in fractions of an art pixel and snapped to whole screen pixels, so movement
+     stays smooth at 30 fps while the art stays chunky. */
+  const FPS = 30;
   const cvs = document.getElementById("crowd");
   const ctx = cvs.getContext("2d");
   const hudFps = document.getElementById("hudFps"), hudFrame = document.getElementById("hudFrame"),
         hudCount = document.getElementById("hudCount"), hudToggle = document.getElementById("hudToggle");
 
-  // seeded random so the crowd looks the same on every visit
-  let seed = 20261210;
+  // seeded random: the crowd starts the same on every visit
+  let seed = 20261211;
   const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const pick = a => a[Math.floor(rnd() * a.length)];
+  const chance = p => rnd() < p;
 
   const PAL = {
     skin: ["#f2cba8", "#e3b088", "#cf9466", "#b57a4e", "#93603a", "#7a4c2c"],
@@ -726,29 +731,50 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
     shirt: ["#2d6a4f", "#40916c", "#74c69d", "#b7e4c7", "#f4a261", "#e76f51", "#457b9d", "#a8dadc", "#e9c46a", "#b5838d", "#6d6875", "#264653", "#f1faee", "#ff8fab"],
     pants: ["#264653", "#3d405b", "#6d597a", "#2b2d42", "#8d6e63", "#1b4332", "#5c677d"],
     shoe: ["#1b1b1b", "#f1f1f1", "#6b4226", "#2d6a4f"],
-    bag: ["#e9c46a", "#bc6c25", "#2a9d8f", "#9d4edd", "#6c757d"]
+    bag: ["#e9c46a", "#bc6c25", "#2a9d8f", "#9d4edd", "#6c757d"],
+    bike: ["#d62828", "#1d3557", "#f77f00", "#2b9348", "#e9ecef", "#212529", "#7209b7", "#118ab2", "#ffd166"],
+    helmet: ["#f8f9fa", "#212529", "#e63946", "#ffb703", "#219ebc", "#8338ec"]
   };
+  const AR = ["#38f9d7", "#43e97b", "#7df9ff", "#a0ffcf"];
   const shade = (hex, f) => {
     const n = parseInt(hex.slice(1), 16);
     const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * (1 + f)))));
     return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
   };
+  function gridCanvas(rows, colors) {
+    const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+    const g = c.getContext("2d");
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { const col = colors[ch]; if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); } }));
+    return c;
+  }
+  function flip(src) {
+    const c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+    const g = c.getContext("2d"); g.translate(src.width, 0); g.scale(-1, 1); g.drawImage(src, 0, 0); return c;
+  }
 
-  // 10 x 16 sprite, facing right. Letters are colour slots.
+  /* ---------- people: 10 x 16, facing right ---------- */
   const HEAD = ["..........", "...SSSSS..", "...SSSSS..", "...SSSES..", "...SSSSS..", "....SSS..."];
   const TORSO = ["...TTTT...", "..TTTTTT..", "..TTTTTT..", "..TTTTTT..", "...TTTT..."];
-  const LEGS = {
-    a: ["...PPPP...", "..QQ..PP..", ".QQ....PP.", ".QQ....PP.", ".FF....FF."],
-    b: ["...PPPP...", "...QPPP...", "...QPPP...", "...QQ.PP..", "...FF.FF.."],
-    c: ["...PPPP...", "..PP..QQ..", ".PP....QQ.", ".PP....QQ.", ".FF....FF."]
+  const LEGS = {   // 8-frame walk: contact, push, pass, reach ... both sides
+    a:  ["...PPPP...", "..QQ..PP..", ".QQ....PP.", ".QQ....PP.", ".FF....FF."],
+    a2: ["...PPPP...", "..QQ.PP...", "..QQ..PP..", "..QQ..PP..", "..FF..FF.."],
+    b:  ["...PPPP...", "...QPPP...", "...QPPP...", "...QQ.PP..", "...FF.FF.."],
+    c2: ["...PPPP...", "...PP.QQ..", "..PP..QQ..", "..PP..QQ..", "..FF..FF.."],
+    c:  ["...PPPP...", "..PP..QQ..", ".PP....QQ.", ".PP....QQ.", ".FF....FF."],
+    st: ["...PPPP...", "...QQPP...", "...QQPP...", "...QQPP...", "...FFFF..."]
   };
-  const ARMS = {   // [row, col, slot]
+  const ARMS = {   // [row, col, slot]; front arm is on the right
     a: [[8, 7, "a"], [9, 8, "a"], [10, 8, "K"], [8, 2, "A"], [9, 1, "A"], [10, 1, "K"]],
+    m: [[8, 7, "a"], [9, 7, "a"], [10, 7, "K"], [8, 2, "A"], [9, 2, "A"], [10, 2, "K"]],
     b: [[9, 6, "A"], [10, 6, "K"]],
     c: [[8, 2, "a"], [9, 1, "a"], [10, 1, "K"], [8, 7, "A"], [9, 8, "A"], [10, 8, "K"]],
     phone: [[8, 7, "A"], [8, 8, "K"], [7, 8, "X"]],
     wave1: [[7, 7, "A"], [6, 8, "A"], [5, 8, "K"]],
-    wave2: [[7, 7, "A"], [6, 8, "A"], [5, 9, "K"]]
+    wave2: [[7, 7, "A"], [6, 8, "A"], [5, 9, "K"]],
+    hand: [[8, 7, "A"], [8, 8, "A"], [8, 9, "K"]],                     // arm held out
+    cam: [[7, 7, "A"], [6, 8, "A"], [5, 8, "K"], [4, 8, "X"], [3, 8, "X"]], // phone up, taking a photo
+    peace: [[7, 7, "A"], [6, 8, "A"], [5, 8, "K"], [4, 8, "K"], [4, 9, "K"]],
+    scan: [[8, 7, "A"], [8, 8, "A"], [8, 9, "K"], [7, 2, "A"], [6, 2, "K"]] // arm out + other hand up with phone
   };
   const HAIR = {
     short: ["...HHHH...", "..HHHHHH..", "..HH......"],
@@ -759,120 +785,338 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
     curly: ["..H.HH.H..", ".HHHHHHH..", ".HHH......", "..H......."],
     cap: ["...CCCC...", "..CCCCCCCC", "..HH......"]
   };
+  const WALK = [["a", "a"], ["a2", "m"], ["b", "b"], ["c2", "m"], ["c", "c"], ["c2", "m"], ["b", "b"], ["a2", "m"]];
   const CYCLES = {
-    walk: [["a", "a"], ["b", "b"], ["c", "c"], ["b", "b"]],
-    run: [["a", "a"], ["b", "b"], ["c", "c"], ["b", "b"]],
-    phone: [["a", "phone"], ["b", "phone"], ["c", "phone"], ["b", "phone"]],
-    wave: [["b", "wave1"], ["b", "wave2"]],
-    idle: [["b", "b"]]
+    walk: WALK, run: WALK,
+    phone: WALK.map(([l]) => [l, "phone"]),
+    glasses: WALK,
+    wave: [["st", "wave1"], ["st", "wave1"], ["st", "wave2"], ["st", "wave2"]],
+    idle: [["st", "b"]],
+    hand: [["st", "hand"]], cam: [["st", "cam"]], peace: [["st", "peace"]],
+    scan: [["st", "scan"]], pet: [["st", "phone"]]
   };
+  // ticks per animation frame (30 fps game loop)
+  const ANIM = { walk: 3, run: 2, phone: 4, glasses: 4, wave: 4, idle: 99, hand: 99, cam: 99, peace: 99, scan: 99, pet: 99 };
+  const SPEED = { walk: .34, run: .7, phone: .2, glasses: .24, wave: 0, idle: 0, hand: 0, cam: 0, peace: 0, scan: 0, pet: 0 };
 
   function makeLook() {
     const shirt = pick(PAL.shirt), pants = pick(PAL.pants);
     return {
       S: pick(PAL.skin), H: pick(PAL.hair), T: shirt, A: shade(shirt, -.12), a: shade(shirt, -.3),
       P: pants, Q: shade(pants, -.28), F: pick(PAL.shoe), C: pick(PAL.shirt), B: pick(PAL.bag),
-      E: "#141414", G: "#141414", X: "#222831",
-      hair: pick(Object.keys(HAIR)), glasses: rnd() < .25, bag: rnd() < .3
+      E: "#141414", G: "#141414", X: "#222831", V: "#38f9d7",
+      hair: pick(Object.keys(HAIR)), glasses: chance(.22), bag: chance(.3)
     };
   }
-  function drawSprite(look, legKey, armKey) {
-    const g = Array.from({ length: 16 }, () => Array(10).fill("."));
-    const put = (rows, top) => rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") g[top + y][x] = ch; }));
-    put(HEAD, 0); put(TORSO, 6); put(LEGS[legKey], 11);
-    ARMS[armKey].forEach(([y, x, ch]) => { g[y][x] = ch; });
-    put(HAIR[look.hair], 0);
-    if (look.glasses) { g[3][5] = "G"; g[3][7] = "G"; }
-    if (look.bag) for (let y = 7; y <= 10; y++) { g[y][1] = "B"; if (y > 7) g[y][2] = "B"; }
-    const c = document.createElement("canvas"); c.width = 10; c.height = 16;
-    const x2 = c.getContext("2d");
-    g.forEach((row, y) => row.forEach((ch, x) => {
-      if (ch === "." ) return;
-      x2.fillStyle = ch === "K" ? look.S : look[ch] || "#000";
-      x2.fillRect(x, y, 1, 1);
-    }));
-    return c;
+  const frameCache = new Map();
+  function personFrames(look, kind) {
+    const key = kind;
+    look._f = look._f || {};
+    if (look._f[key]) return look._f[key];
+    const right = CYCLES[kind].map(([l, a]) => {
+      const g = Array.from({ length: 16 }, () => Array(10).fill("."));
+      const put = (rows, top) => rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") g[top + y][x] = ch; }));
+      put(HEAD, 0); put(TORSO, 6); put(LEGS[l], 11);
+      ARMS[a].forEach(([y, x, ch]) => { g[y][x] = ch; });
+      put(HAIR[look.hair], 0);
+      if (kind === "glasses") { for (let x = 4; x <= 8; x++) g[3][x] = "V"; }
+      else if (look.glasses) { g[3][5] = "G"; g[3][7] = "G"; }
+      if (look.bag) for (let y = 7; y <= 10; y++) { if (g[y][1] === ".") g[y][1] = "B"; if (y > 7 && g[y][2] === ".") g[y][2] = "B"; }
+      return gridCanvas(g.map(r => r.join("")), { ...look, K: look.S });
+    });
+    return (look._f[key] = { right, left: right.map(flip) });
   }
-  function flip(src) {
-    const c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
-    const x2 = c.getContext("2d"); x2.translate(src.width, 0); x2.scale(-1, 1); x2.drawImage(src, 0, 0); return c;
-  }
-  function buildFrames(look, kind) {
-    const right = CYCLES[kind].map(([l, a]) => drawSprite(look, l, a));
+
+  /* ---------- motorbikes: sport bike, scooter, underbone ---------- */
+  const BIKES = {
+    sport: { w: 25, h: 15, wheel: 7, wheels: [2, 16], speed: [1.6, 2.2], rows: [
+      "...........HHH...........",
+      "..........HHHHV..........",
+      ".......RRRRHHH...........",
+      "......RRRRRRSS...........",
+      "......PPPP...SS..WW......",
+      "...DDDPPPPBBBBBBBWW......",
+      "..DDBBBPPBBBBBBBBBBB.....",
+      "...DDBBBFFBBBBBBBBBBL....",
+      "....DD..KKKKKKBBBBB......"] },
+    scooter: { w: 22, h: 14, wheel: 5, wheels: [3, 15], speed: [.9, 1.3], rows: [
+      ".........HHH..........",
+      "........HHHHV.........",
+      "........RRRR..........",
+      ".......RRRRRSS.....W..",
+      ".......RRRR..SSS..BL..",
+      "......PPPPP.....BBB...",
+      "...BBBBBPPPP....BB....",
+      "..BBBBBBB.PPPPPBBB....",
+      "..BBBBBBBBBFFBBBBB....",
+      "...DDD.......DD......."] },
+    underbone: { w: 24, h: 15, wheel: 7, wheels: [2, 15], speed: [1.1, 1.6], rows: [
+      "..........HHH...........",
+      ".........HHHHV..........",
+      ".........RRRR...........",
+      "........RRRRRSS.....W...",
+      "........RRRR..SSS.BBL...",
+      "......BBPPPPP.....B.....",
+      "....DBBBBPPPPP...B......",
+      ".....DDB...PP...B.......",
+      "......D....FF..B........"] }
+  };
+  const WHEEL7 = [
+    ["..KKK..", ".K...K.", "K..s..K", "K.sHs.K", "K..s..K", ".K...K.", "..KKK.."],
+    ["..KKK..", ".K...K.", "K.s.s.K", "K..H..K", "K.s.s.K", ".K...K.", "..KKK.."]];
+  const WHEEL5 = [
+    [".KKK.", "K.s.K", "KsHsK", "K.s.K", ".KKK."],
+    [".KKK.", "Ks.sK", "K.H.K", "Ks.sK", ".KKK."]];
+  function bikeFrames(type, look) {
+    const def = BIKES[type];
+    const cols = { H: look.helmet, V: "#1b1b1b", R: look.T, S: look.S, P: look.P, F: look.F,
+                   B: look.bike, D: shade(look.bike, -.35), K: "#1b1b1b", W: "#cfe8ff", L: "#fff3b0", s: "#8d99ae" };
+    const right = [0, 1].map(fr => {
+      const g = Array.from({ length: def.h }, () => Array(def.w).fill("."));
+      def.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") g[y][x] = ch; }));
+      const wheel = (def.wheel === 7 ? WHEEL7 : WHEEL5)[fr];
+      const top = def.h - def.wheel;
+      def.wheels.forEach(wx => wheel.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") g[top + y][wx + x] = ch; })));
+      return gridCanvas(g.map(r => r.join("")), cols);
+    });
     return { right, left: right.map(flip) };
   }
 
-  const KINDS = [["walk", .45], ["run", .12], ["phone", .2], ["wave", .13], ["idle", .1]];
-  const chooseKind = () => { let r = rnd(), t = 0; for (const [k, p] of KINDS) { t += p; if (r < t) return k; } return "walk"; };
-  const SPEED = { walk: 1, run: 2, phone: .5, wave: 0, idle: 0 };
+  /* ---------- world state ---------- */
+  let W = 0, H = 0, S = 4, frame = 0, paused = false;
+  let people = [], bikes = [], fx = [], scenes = [];
 
-  let W = 0, H = 0, S = 4, people = [], frame = 0, paused = false;
-
-  function spawn(x, y) {
-    const look = makeLook(), kind = chooseKind();
-    const p = { look, kind, x, y, dir: rnd() < .5 ? 1 : -1, vy: pick([-.25, 0, 0, .25]), f: Math.floor(rnd() * 4), t: 0, rest: 0, frames: null };
-    p.frames = buildFrames(look, kind);
+  function spawnPerson(x, y, kind) {
+    const look = makeLook();
+    kind = kind || chooseKind();
+    const p = { look, kind, x, y, dir: chance(.5) ? 1 : -1, vy: pick([-.08, 0, 0, .08]), f: Math.floor(rnd() * 8), t: 0, rest: 0, busy: false, prop: null };
+    p.frames = personFrames(look, kind);
+    if (kind === "scan" || kind === "pet") p.rest = 160 + Math.floor(rnd() * 200);
     return p;
   }
-  function setKind(p, kind) { p.kind = kind; p.f = 0; p.frames = buildFrames(p.look, kind); }
+  const KINDS = [["walk", .42], ["run", .08], ["phone", .16], ["wave", .08], ["idle", .08], ["glasses", .08], ["scan", .06], ["pet", .04]];
+  function chooseKind() { let r = rnd(), t = 0; for (const [k, p] of KINDS) { t += p; if (r < t) return k; } return "walk"; }
+  function setKind(p, kind) { if (p.kind === kind) return; p.kind = kind; p.f = 0; p.frames = personFrames(p.look, kind); }
+
+  function spawnBike() {
+    const type = pick(["sport", "scooter", "underbone", "underbone", "scooter"]);
+    const def = BIKES[type];
+    const look = makeLook(); look.bike = pick(PAL.bike); look.helmet = pick(PAL.helmet);
+    const dir = chance(.5) ? 1 : -1;
+    const sp = def.speed[0] + rnd() * (def.speed[1] - def.speed[0]);
+    bikes.push({ type, look, dir, x: dir > 0 ? -def.w - 4 : W + 4, y: 6 + rnd() * (H - def.h - 10), sp, t: 0, frames: bikeFrames(type, look), def });
+  }
+
+  /* ---------- selfie scene: ask a stranger, pose, flash, photo strip pops out ---------- */
+  function startSelfie() {
+    const free = people.filter(p => !p.busy && SPEED[p.kind] > 0 && p.x > 30 && p.x < W - 30 && p.y > 26 && p.y < H - 20);
+    if (free.length < 2) return;
+    const a = pick(free);
+    const b = free.filter(q => q !== a).sort((m, n) => Math.abs(m.x - a.x) + Math.abs(m.y - a.y) - Math.abs(n.x - a.x) - Math.abs(n.y - a.y))[0];
+    if (!b) return;
+    a.busy = b.busy = true;
+    setKind(b, "idle");
+    scenes.push({ a, b, phase: "approach", t: 0, strip: null });
+  }
+  function walkTo(p, tx, ty) {
+    const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+    if (d < .6) { p.x = tx; p.y = ty; return true; }
+    setKind(p, "walk"); p.dir = dx >= 0 ? 1 : -1;
+    const s = SPEED.walk * 1.2; p.x += dx / d * s; p.y += dy / d * s; return false;
+  }
+  function stepScene(sc) {
+    const { a, b } = sc; sc.t++;
+    switch (sc.phase) {
+      case "approach": {
+        const side = a.x < b.x ? -1 : 1;
+        if (walkTo(a, b.x + side * 11, b.y)) { setKind(a, "wave"); a.dir = -side; b.dir = side; sc.phase = "ask"; sc.t = 0; }
+        break;
+      }
+      case "ask": if (sc.t > 50) { setKind(a, "hand"); setKind(b, "hand"); sc.phase = "give"; sc.t = 0; } break;
+      case "give": if (sc.t > 20) { setKind(b, "idle"); sc.phase = "back"; sc.t = 0; } break;
+      case "back": {
+        const side = a.x < b.x ? -1 : 1;
+        if (walkTo(a, b.x + side * 20, b.y)) { a.dir = -side; setKind(a, "peace"); setKind(b, "cam"); sc.phase = "count"; sc.t = 0; }
+        break;
+      }
+      case "count": if (sc.t > 45) { sc.phase = "flash"; sc.t = 0; } break;
+      case "flash":
+        if (sc.t > 6) {
+          const cx = b.dir > 0 ? b.x + 8 : b.x + 1;
+          sc.strip = { x: cx, y: b.y + 3, len: 0, vy: 0, sway: rnd() * 6, look: [a.look.T, a.look.S, a.look.H] };
+          sc.phase = "print"; sc.t = 0;
+        }
+        break;
+      case "print": {
+        const s = sc.strip;
+        if (s.len < 13) s.len += .35; else { s.vy = Math.min(s.vy + .02, .25); s.y += s.vy; s.x += Math.sin((sc.t + s.sway) / 8) * .15; }
+        if (sc.t > 95) { setKind(b, "idle"); sc.phase = "collect"; sc.t = 0; }
+        break;
+      }
+      case "collect": {
+        const s = sc.strip;
+        if (walkTo(a, s.x - 4, Math.min(s.y - 2, H - 18))) {
+          sc.strip = null; a.prop = { t: 0 }; setKind(a, "hand"); sc.phase = "thanks"; sc.t = 0;
+        }
+        break;
+      }
+      case "thanks": if (sc.t > 30) { setKind(a, "walk"); setKind(b, "walk"); b.dir = -a.dir; a.busy = b.busy = false; a.prop = { t: 0, hold: 240 }; return false; } break;
+    }
+    return true;
+  }
 
   function resize() {
     const vw = innerWidth, vh = innerHeight;
     S = vw < 700 ? 3 : 4;
-    const nw = Math.ceil(vw / S), nh = Math.ceil(vh / S);
-    if (W) people.forEach(p => { p.x = p.x / W * nw; p.y = p.y / H * nh; });
-    W = cvs.width = nw; H = cvs.height = nh;
+    const nw = vw / S, nh = vh / S;
+    if (W) { const kx = nw / W, ky = nh / H; [...people, ...bikes].forEach(o => { o.x *= kx; o.y *= ky; }); }
+    W = nw; H = nh;
+    cvs.width = vw; cvs.height = vh;
     ctx.imageSmoothingEnabled = false;
-    const want = Math.max(10, Math.min(40, Math.round(W * H / 2500)));
-    while (people.length < want) people.push(spawn(rnd() * W, rnd() * (H - 18)));
-    people.length = want;
-    hudCount.textContent = String(want);
+    const want = Math.max(10, Math.min(42, Math.round(W * H / 2400)));
+    while (people.length < want) people.push(spawnPerson(rnd() * W, 4 + rnd() * (H - 22)));
+    if (people.length > want) people = people.filter((p, i) => i < want || p.busy);
+    if (!bikes.length) { spawnBike(); bikes[0].x = rnd() * W; }
     render();
   }
 
+  /* ---------- update ---------- */
+  let nextBike = 90, nextSelfie = 120;
   function step() {
     frame++;
     for (const p of people) {
       p.t++;
+      if (p.t % ANIM[p.kind] === 0) p.f = (p.f + 1) % p.frames.right.length;
+      if (p.prop && p.prop.hold && --p.prop.hold <= 0) p.prop = null;
+      if (p.busy) continue;
       const sp = SPEED[p.kind];
-      // advance sprite animation (slow walkers every other tick)
-      if (p.kind !== "phone" || p.t % 2 === 0) p.f = (p.f + 1) % p.frames.right.length;
       if (sp) {
-        p.x += p.dir * sp;
-        p.y += p.vy;
-        if (p.y < 0 || p.y > H - 18) p.vy = -p.vy;
+        p.x += p.dir * sp; p.y += p.vy;
+        if (p.y < 4 || p.y > H - 18) p.vy = -p.vy;
         if (p.x < -12) p.x = W + 2; else if (p.x > W + 2) p.x = -12;
-        if (rnd() < .004) p.dir = -p.dir;
-        if (p.kind === "walk" && rnd() < .006) { p.rest = 20 + Math.floor(rnd() * 30); setKind(p, rnd() < .5 ? "wave" : "idle"); }
+        if (chance(.0015)) p.dir = -p.dir;
+        if (p.kind === "walk" && chance(.002)) {
+          const k = pick(["wave", "idle", "scan", "pet", "idle"]);
+          p.rest = k === "scan" || k === "pet" ? 150 + Math.floor(rnd() * 150) : 60 + Math.floor(rnd() * 90);
+          setKind(p, k);
+        }
+      } else if (p.rest > 0) p.rest--;
+      else if (chance(.01)) { setKind(p, chance(.85) ? "walk" : "glasses"); p.dir = chance(.5) ? 1 : -1; }
+    }
+    // bikes
+    for (const b of bikes) {
+      b.t++; b.x += b.dir * b.sp;
+      if (b.t % 6 === 0) fx.push({ x: b.dir > 0 ? b.x - 1 : b.x + b.def.w, y: b.y + b.def.h - 5, life: 18 + Math.floor(rnd() * 8), t: 0, vx: -b.dir * .15 });
+    }
+    bikes = bikes.filter(b => b.x > -b.def.w - 8 && b.x < W + 8);
+    if (--nextBike <= 0) { spawnBike(); nextBike = 80 + Math.floor(rnd() * 160); }
+    // exhaust puffs
+    fx.forEach(f => { f.t++; f.x += f.vx; f.y -= .06; }); fx = fx.filter(f => f.t < f.life);
+    // selfie scenes
+    scenes = scenes.filter(stepScene);
+    if (--nextSelfie <= 0) { if (scenes.length < 2) startSelfie(); nextSelfie = 300 + Math.floor(rnd() * 300); }
+    hudFrame.textContent = String(frame).padStart(6, "0");
+    hudCount.textContent = String(people.length + bikes.length + scenes.length);
+  }
+
+  /* ---------- draw ---------- */
+  const sx = x => Math.round(x * S);
+  function blit(img, x, y) { ctx.drawImage(img, sx(x), sx(y), img.width * S, img.height * S); }
+  function px(bx, by, dx, dy, w, h, col) { ctx.fillStyle = col; ctx.fillRect(bx + dx * S, by + dy * S, w * S, h * S); }
+
+  function drawStrip(bx, by, len, look) {   // tiny photo strip: white paper with 3 little photos
+    const L = Math.floor(len);
+    px(bx, by, 0, -L, 4, L, "#fbfbf8");
+    for (let i = 0; i < 3; i++) {
+      const top = -L + 1 + i * 4;
+      if (top + 3 > 0) break;
+      px(bx, by, 1, top, 2, 3, look[0]); px(bx, by, 1, top, 2, 1, look[2]); px(bx, by, 1, top + 1, 2, 1, look[1]);
+    }
+  }
+  function drawPersonFx(p, bx, by) {
+    const d = p.dir, fx0 = d > 0 ? 0 : 1;   // mirror helper
+    const mx = (x, w = 1) => d > 0 ? x : 10 - x - w;
+    const pulse = (frame >> 2) % AR.length;
+    if (p.kind === "scan") {
+      // AR on the skin: phone scans the arm and a glowing tattoo appears
+      px(bx, by, mx(2, 2), 3, 2, 3, "#222831"); px(bx, by, mx(2), 4, 1, 1, AR[pulse]);
+      if ((frame >> 3) % 2) for (let i = 0; i < 4; i++) px(bx, by, mx(3 + i), 5 + Math.floor(i / 2), 1, 1, "rgba(56,249,215,.55)");
+      px(bx, by, mx(7), 8, 1, 1, AR[pulse]); px(bx, by, mx(9), 8, 1, 1, AR[(pulse + 2) % AR.length]);
+      px(bx, by, mx(8), 7, 1, 1, "rgba(67,233,123,.8)");
+    } else if (p.kind === "glasses") {
+      // AR glasses: a hologram cube floats above the head
+      const bob = Math.round(Math.sin(frame / 10)), c = AR[pulse], k = (frame >> 3) % 4;
+      const sq = [[[0, 0], [3, 0], [3, 3], [0, 3]], [[1, 0], [3, 1], [2, 3], [0, 2]], [[2, 0], [3, 2], [1, 3], [0, 1]], [[1, 0], [3, 1], [2, 3], [0, 2]]][k];
+      ctx.globalAlpha = .9;
+      sq.forEach(([x, y]) => px(bx, by, 3 + x, -6 + y + bob, 1, 1, c));
+      px(bx, by, 4, -5 + bob, 2, 2, "rgba(56,249,215,.35)");
+      ctx.globalAlpha = 1;
+    } else if (p.kind === "pet") {
+      // AR pet: a see-through pixel cat appears next to them
+      const bob = (frame >> 3) % 2, x0 = d > 0 ? 11 : -7;
+      ctx.globalAlpha = .55 + .25 * Math.sin(frame / 6);
+      const cat = ["K...K.", "KKKKK.", "KeKeK.", "KKKKKK", ".K..K."];
+      cat.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") px(bx, by, x0 + (d > 0 ? x : 5 - x), 10 + y - bob, 1, 1, ch === "e" ? "#ffffff" : AR[pulse]); }));
+      ctx.globalAlpha = 1;
+      px(bx, by, mx(8), 7, 1, 1, AR[pulse]);
+    }
+    if (p.prop) {   // holding a photo strip
+      drawStrip(bx + mx(8, 4) * S, by + 10 * S, 9, [p.look.T, p.look.S, p.look.H]);
+    }
+  }
+  function drawScene(sc) {
+    const { a, b } = sc, bbx = sx(b.x), bby = sx(b.y);
+    const camX = b.dir > 0 ? 8 : 1;
+    if (sc.phase === "ask") {   // little speech bubble with a camera
+      const ax = sx(a.x), ay = sx(a.y);
+      px(ax, ay, 1, -8, 9, 6, "#fbfbf8"); px(ax, ay, 3, -2, 1, 1, "#fbfbf8");
+      px(ax, ay, 3, -6, 5, 3, "#222831"); px(ax, ay, 5, -5, 1, 1, "#7df9ff"); px(ax, ay, 4, -7, 1, 1, "#222831");
+    }
+    if (sc.phase === "count") {   // 3 · 2 · 1 dots above the phone
+      const n = 3 - Math.floor(sc.t / 15);
+      for (let i = 0; i < n; i++) px(bbx, bby, camX - 2 + i * 2, 0, 1, 1, "#ff595e");
+    }
+    if (sc.phase === "flash") {
+      const r = 2 + sc.t;
+      ctx.fillStyle = "rgba(255,255,255," + (0.9 - sc.t * .12) + ")";
+      ctx.fillRect(bbx + (camX - r) * S, bby + (3 - r) * S, (2 * r + 1) * S, (2 * r + 1) * S);
+    }
+    if (sc.strip) {
+      const s = sc.strip;
+      drawStrip(sx(s.x), sx(s.y), s.len, s.look);
+    }
+  }
+  function render() {
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    // exhaust
+    for (const f of fx) { ctx.fillStyle = "rgba(140,150,160," + (0.5 * (1 - f.t / f.life)) + ")"; ctx.fillRect(sx(f.x), sx(f.y), S * (f.t > 8 ? 2 : 1), S * (f.t > 8 ? 2 : 1)); }
+    const all = [...people.map(p => ({ o: p, y: p.y + 16, k: 0 })), ...bikes.map(b => ({ o: b, y: b.y + b.def.h, k: 1 }))].sort((m, n) => m.y - n.y);
+    for (const { o, k } of all) {
+      if (k === 0) {
+        const bx = sx(o.x), by = sx(o.y);
+        ctx.fillStyle = "rgba(16,38,28,.18)"; ctx.fillRect(bx + 2 * S, by + 16 * S, 6 * S, S);
+        const img = (o.dir > 0 ? o.frames.right : o.frames.left)[o.f % o.frames.right.length];
+        ctx.drawImage(img, bx, by, 10 * S, 16 * S);
+        drawPersonFx(o, bx, by);
       } else {
-        if (p.rest > 0) p.rest--;
-        else if (rnd() < .02) { setKind(p, "walk"); p.dir = rnd() < .5 ? 1 : -1; }
+        const bob = o.type === "underbone" && (o.t >> 2) % 3 === 0 ? -.25 : 0;
+        ctx.fillStyle = "rgba(16,38,28,.18)"; ctx.fillRect(sx(o.x + 2), sx(o.y + o.def.h), (o.def.w - 4) * S, S);
+        blit((o.dir > 0 ? o.frames.right : o.frames.left)[(o.t >> 1) % 2], o.x, o.y + bob);
       }
     }
-    hudFrame.textContent = String(frame).padStart(6, "0");
+    scenes.forEach(drawScene);
   }
 
-  function render() {
-    ctx.clearRect(0, 0, W, H);
-    const sorted = people.slice().sort((a, b) => a.y - b.y);
-    for (const p of sorted) {
-      const x = Math.round(p.x), y = Math.round(p.y);
-      ctx.fillStyle = "rgba(16,38,28,.18)";
-      ctx.fillRect(x + 2, y + 16, 6, 1);
-      const img = (p.dir > 0 ? p.frames.right : p.frames.left)[p.f % p.frames.right.length];
-      ctx.drawImage(img, x, y);
-    }
-  }
-
-  // fixed-timestep game loop: rAF for timing, update + draw only every 1000/FPS ms
+  /* ---------- fixed-timestep game loop: update + draw every 1000/30 ms ---------- */
   const STEP = 1000 / FPS;
   let last = 0, acc = 0, fpsCount = 0, fpsTime = 0;
   function loop(now) {
     if (paused) return;
     if (!last) last = now;
     acc += Math.min(now - last, 250); last = now;
-    if (acc >= STEP) {
-      acc %= STEP;
+    if (acc >= STEP - 1) {   // small tolerance so 60 Hz screens land on every 2nd refresh
+      acc = Math.max(0, acc - STEP);
+      if (acc > STEP) acc = 0;
       step(); render(); fpsCount++;
     }
     if (now - fpsTime >= 1000) { hudFps.textContent = String(fpsCount).padStart(2, "0"); fpsCount = 0; fpsTime = now; }
@@ -892,6 +1136,7 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   setPaused(reduce);   // respect reduced motion: start paused with a still crowd
   if (reduce) document.querySelectorAll(".phone video").forEach(v => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
+  window.__crowd = { get people() { return people; }, get bikes() { return bikes; }, get scenes() { return scenes; }, startSelfie, spawnBike, step, render };
 }
 </script>
 
