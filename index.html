@@ -188,7 +188,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 
 
 /* certificates */
-.certs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:8px}
+.certs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}
 .cert{position:relative;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(var(--ty,0));transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
 .cert::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
 .cert:hover{--ty:-6px;box-shadow:0 22px 40px -24px rgba(16,38,28,.55);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
@@ -569,22 +569,22 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
     <div class="wrap">
       <div class="shead"><h2>Credentials</h2><p>Certificates I earned outside class, and where I studied. Click any certificate to see it up close.</p></div>
       <div class="certs">
-        <article class="cert reveal tall">
-          <div class="cthumb"><img data-lb data-full="images/certs/full/tesda-css-nc2.jpg" src="images/certs/tesda-css-nc2.jpg" alt="TESDA National Certificate II in Computer Systems Servicing awarded to Genesis Ver R. Florento" loading="lazy"></div>
+        <article class="cert reveal">
+          <div class="cthumb"><img data-lb data-full="images/certs/full/aws-cloud-foundations.jpg" src="images/certs/aws-cloud-foundations.jpg" alt="AWS Academy Graduate Cloud Foundations certificate of completion for Genesis Ver Florento" loading="lazy"></div>
           <div class="cbody">
-            <p class="cmeta"><span>TESDA</span><span>2023</span></p>
-            <h3>Computer Systems Servicing NC II</h3>
-            <p class="cnote">National certificate: set up, network and repair computer systems. Valid until 2028.</p>
-            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button></div>
+            <p class="cmeta"><span>Amazon Web Services</span><span>2026</span></p>
+            <h3>AWS Academy Graduate – Cloud Foundations</h3>
+            <p class="cnote">20-hour course on cloud basics: AWS services, security, pricing and architecture.</p>
+            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button><a class="btn sm" href="https://www.credly.com/go/8Qp33yjy" target="_blank" rel="noopener">Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
           </div>
         </article>
         <article class="cert reveal">
-          <div class="cthumb"><img data-lb data-full="images/certs/full/fcc-python.jpg" src="images/certs/fcc-python.jpg" alt="freeCodeCamp Scientific Computing with Python certification for Genesis Ver R. Florento" loading="lazy"></div>
+          <div class="cthumb"><img data-lb data-full="images/certs/full/datacamp-sql.jpg" src="images/certs/datacamp-sql.jpg" alt="DataCamp Introduction to SQL statement of accomplishment for Genesis Ver Florento" loading="lazy"></div>
           <div class="cbody">
-            <p class="cmeta"><span>freeCodeCamp</span><span>2024</span></p>
-            <h3>Scientific Computing with Python</h3>
-            <p class="cnote">Developer certification, about 300 hours of Python projects.</p>
-            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button><a class="btn sm" href="https://freecodecamp.org/certification/genesisflorento/scientific-computing-with-python-v7" target="_blank" rel="noopener">Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+            <p class="cmeta"><span>DataCamp</span><span>2025</span></p>
+            <h3>Introduction to SQL</h3>
+            <p class="cnote">Course on querying databases with SQL.</p>
+            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button><a class="btn sm" href="https://www.datacamp.com/completed/statement-of-accomplishment/course/970d0f27da9dcdf608568711ab5cfced252a7bf1" target="_blank" rel="noopener">Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
           </div>
         </article>
         <article class="cert reveal">
@@ -597,12 +597,21 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
           </div>
         </article>
         <article class="cert reveal">
-          <div class="cthumb"><img data-lb data-full="images/certs/full/datacamp-sql.jpg" src="images/certs/datacamp-sql.jpg" alt="DataCamp Introduction to SQL statement of accomplishment for Genesis Ver Florento" loading="lazy"></div>
+          <div class="cthumb"><img data-lb data-full="images/certs/full/fcc-python.jpg" src="images/certs/fcc-python.jpg" alt="freeCodeCamp Scientific Computing with Python certification for Genesis Ver R. Florento" loading="lazy"></div>
           <div class="cbody">
-            <p class="cmeta"><span>DataCamp</span><span>2025</span></p>
-            <h3>Introduction to SQL</h3>
-            <p class="cnote">Course on querying databases with SQL.</p>
-            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button><a class="btn sm" href="https://www.datacamp.com/completed/statement-of-accomplishment/course/970d0f27da9dcdf608568711ab5cfced252a7bf1" target="_blank" rel="noopener">Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+            <p class="cmeta"><span>freeCodeCamp</span><span>2024</span></p>
+            <h3>Scientific Computing with Python</h3>
+            <p class="cnote">Developer certification, about 300 hours of Python projects.</p>
+            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button><a class="btn sm" href="https://freecodecamp.org/certification/genesisflorento/scientific-computing-with-python-v7" target="_blank" rel="noopener">Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+          </div>
+        </article>
+        <article class="cert reveal tall">
+          <div class="cthumb"><img data-lb data-full="images/certs/full/tesda-css-nc2.jpg" src="images/certs/tesda-css-nc2.jpg" alt="TESDA National Certificate II in Computer Systems Servicing awarded to Genesis Ver R. Florento" loading="lazy"></div>
+          <div class="cbody">
+            <p class="cmeta"><span>TESDA</span><span>2023</span></p>
+            <h3>Computer Systems Servicing NC II</h3>
+            <p class="cnote">National certificate: set up, network and repair computer systems. Valid until 2028.</p>
+            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button></div>
           </div>
         </article>
       </div>
@@ -717,6 +726,7 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
             <li>Scientific Computing with Python – freeCodeCamp – 2024</li>
             <li>Understanding Data Science – DataCamp – 2024</li>
             <li>Introduction to SQL – DataCamp – 2025</li>
+            <li>AWS Academy Graduate – Cloud Foundations – Amazon Web Services – 2026</li>
             <li>With Honors – Grade 10 and Grade 12</li>
             <li>Bronze Eagle Awardee (graduation award) – St. Bernadette College of Valenzuela</li>
           </ul>
