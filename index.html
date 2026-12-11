@@ -187,6 +187,50 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 @media(max-width:680px){.cta .btn{flex:1 1 auto;justify-content:center}.cta .btn.ic{flex:0 0 46px}}
 
 
+/* certificates */
+.certs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:8px}
+.cert{position:relative;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(var(--ty,0));transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.cert::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
+.cert:hover{--ty:-6px;box-shadow:0 22px 40px -24px rgba(16,38,28,.55);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.cert:hover::after{opacity:1}
+.cthumb{aspect-ratio:4/3;background:var(--tint);display:grid;place-items:center;padding:14px;overflow:hidden}
+.cthumb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:3px;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.2,.8,.2,1);cursor:zoom-in}
+.cert:hover .cthumb img{transform:scale(1.05)}
+.cbody{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+.cmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.cbody h3{font-size:17px;letter-spacing:-.02em;line-height:1.25}
+.cnote{font-size:14px;color:var(--soft);line-height:1.45;flex:1}
+.cacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.sm svg{width:15px;height:15px}
+.edu{margin-top:44px;max-width:760px}
+.edu h3{font-size:15px;font-weight:500;color:var(--soft);margin-bottom:6px}
+@media(max-width:1100px){.certs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.certs{grid-template-columns:minmax(0,1fr)}}
+
+/* motion: reveal on scroll + hover polish */
+.reveal{opacity:0;translate:0 18px;transition:opacity .7s ease,translate .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;translate:0 0}
+.btn{transition:background .2s,color .2s,border-color .2s,transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:hover svg{transition:transform .2s}
+.btn:hover svg[viewBox="0 0 24 24"]{transform:translate(1px,-1px)}
+header nav a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .3s}
+header nav a:hover{background-size:100% 1px}
+.index tbody tr{transition:background .25s}
+.index tbody tr:hover{background:var(--tint)}
+.index tbody tr td:first-child{transition:padding .25s}
+.index tbody tr:hover td:first-child{padding-left:10px}
+.item{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.item:hover{transform:translateY(-4px)}
+.arshots img,.steps img,.shots img,.bshots img,.portrait img{transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
+.arshots figure:hover img,.steps figure:hover img,.bshots figure:hover img{transform:scale(1.03)}
+.arshots figure,.steps figure{overflow:hidden}
+.portrait{transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.results b{display:inline-block}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;translate:none;transition:none}.cert,.portrait,.item,.btn{transition:none;transform:none!important}}
+
 /* pixel crowd background */
 #crowd{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;opacity:var(--crowd,.42);-webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.18) 22%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.18) 78%,#000 100%);mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.18) 22%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.18) 78%,#000 100%)}
 @media(max-width:960px){#crowd{-webkit-mask-image:none;mask-image:none;opacity:calc(var(--crowd) * .45)}}
@@ -523,25 +567,51 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
 
   <section id="credentials">
     <div class="wrap">
-      <div class="shead"><h2>Credentials</h2><p>Certificates I earned outside class, and where I studied.</p></div>
-      <div class="creds">
-        <div>
-          <h3>Certificates</h3>
-          <ul class="list">
-            <li><span class="num">2023</span><span><b>Computer Systems Servicing NC II</b><small>TESDA</small></span></li>
-            <li><span class="num">2024</span><span><b>Scientific Computing with Python</b><small>freeCodeCamp</small></span></li>
-            <li><span class="num">2024</span><span><b>Understanding Data Science</b><small>DataCamp</small></span></li>
-            <li><span class="num">2025</span><span><b>Introduction to SQL</b><small>DataCamp</small></span></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Education</h3>
-          <ul class="list">
-            <li><span class="num">2023–27</span><span><b>BS Information Technology</b><small>STI College Caloocan · expected July 2027</small></span></li>
-            <li><span class="num">2021–23</span><span><b>Senior High School, ICT Strand</b><small>St. Bernadette College of Valenzuela · With Honors, Bronze Eagle Awardee</small></span></li>
-            <li><span class="num">2017–21</span><span><b>Junior High School</b><small>St. Bernadette College of Valenzuela · With Honors</small></span></li>
-          </ul>
-        </div>
+      <div class="shead"><h2>Credentials</h2><p>Certificates I earned outside class, and where I studied. Click any certificate to see it up close.</p></div>
+      <div class="certs">
+        <article class="cert reveal tall">
+          <div class="cthumb"><img data-lb data-full="images/certs/full/tesda-css-nc2.jpg" src="images/certs/tesda-css-nc2.jpg" alt="TESDA National Certificate II in Computer Systems Servicing awarded to Genesis Ver R. Florento" loading="lazy"></div>
+          <div class="cbody">
+            <p class="cmeta"><span>TESDA</span><span>2023</span></p>
+            <h3>Computer Systems Servicing NC II</h3>
+            <p class="cnote">National certificate: set up, network and repair computer systems. Valid until 2028.</p>
+            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button></div>
+          </div>
+        </article>
+        <article class="cert reveal">
+          <div class="cthumb"><img data-lb data-full="images/certs/full/fcc-python.jpg" src="images/certs/fcc-python.jpg" alt="freeCodeCamp Scientific Computing with Python certification for Genesis Ver R. Florento" loading="lazy"></div>
+          <div class="cbody">
+            <p class="cmeta"><span>freeCodeCamp</span><span>2024</span></p>
+            <h3>Scientific Computing with Python</h3>
+            <p class="cnote">Developer certification, about 300 hours of Python projects.</p>
+            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button><a class="btn sm" href="https://freecodecamp.org/certification/genesisflorento/scientific-computing-with-python-v7" target="_blank" rel="noopener">Verify <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+          </div>
+        </article>
+        <article class="cert reveal">
+          <div class="cthumb"><img data-lb data-full="images/certs/full/datacamp-ds.jpg" src="images/certs/datacamp-ds.jpg" alt="DataCamp Understanding Data Science statement of accomplishment for Genesis Ver Florento" loading="lazy"></div>
+          <div class="cbody">
+            <p class="cmeta"><span>DataCamp</span><span>2024</span></p>
+            <h3>Understanding Data Science</h3>
+            <p class="cnote">Course on how data science works and where it is used.</p>
+            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button></div>
+          </div>
+        </article>
+        <article class="cert reveal">
+          <div class="cthumb"><img data-lb data-full="images/certs/full/datacamp-sql.jpg" src="images/certs/datacamp-sql.jpg" alt="DataCamp Introduction to SQL statement of accomplishment for Genesis Ver Florento" loading="lazy"></div>
+          <div class="cbody">
+            <p class="cmeta"><span>DataCamp</span><span>2025</span></p>
+            <h3>Introduction to SQL</h3>
+            <p class="cnote">Course on querying databases with SQL.</p>
+            <div class="cacts"><button class="btn sm solid" type="button" data-view><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View</button></div>
+          </div>
+        </article>
+      </div>
+      <div class="edu reveal">
+        <h3>Education</h3>
+        <ul class="list">
+          <li><span class="num">2023–27</span><span><b>BS Information Technology</b><small>STI College Caloocan · expected July 2027</small></span></li>
+          <li><span class="num">2021–23</span><span><b>Senior High School, ICT Strand</b><small>St. Bernadette College of Valenzuela · With Honors, Bronze Eagle Awardee</small></span></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -1345,6 +1415,65 @@ dialog.cv::backdrop{background:rgba(12,30,22,.55);backdrop-filter:blur(4px)}
     if (!stage.classList.contains("zoomed") && Math.abs(dx) > 50 && e.pointerType !== "mouse") show(dx < 0 ? i + 1 : i - 1);
     setTimeout(() => { moved = false; }, 0);
   });
+}
+</script>
+<script>
+{
+  /* ---------- motion: reveal on scroll, tilt + spotlight on hover, count-up numbers ---------- */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // things that fade up as they scroll into view (staggered inside groups)
+  const groups = [".shead", ".index tbody tr", ".case > *", ".arshots figure", ".steps figure", ".shots figure", ".results div", ".feature", ".bshots figure", ".item", ".skills > *", ".contact .wrap > *"];
+  groups.forEach(sel => document.querySelectorAll(sel).forEach((el, i) => {
+    if (el.closest("dialog")) return;
+    el.classList.add("reveal");
+    el.style.setProperty("--d", (Math.min(i % 6, 5) * 0.07) + "s");
+  }));
+  document.querySelectorAll(".certs .cert").forEach((el, i) => el.style.setProperty("--d", (i * 0.08) + "s"));
+  const reveals = document.querySelectorAll(".reveal");
+  if (reduce || !("IntersectionObserver" in window)) reveals.forEach(el => el.classList.add("in"));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: .08 });
+    reveals.forEach(el => io.observe(el));
+  }
+
+  // "View" opens the certificate in the image viewer
+  document.querySelectorAll(".cert [data-view]").forEach(b => b.addEventListener("click", () => b.closest(".cert").querySelector("img").click()));
+
+  // 3D tilt + light that follows the mouse
+  function tilt(el, max) {
+    el.addEventListener("pointermove", e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--ry", ((x - .5) * max) + "deg");
+      el.style.setProperty("--rx", ((.5 - y) * max) + "deg");
+      el.style.setProperty("--mx", (x * 100) + "%");
+      el.style.setProperty("--my", (y * 100) + "%");
+    });
+    el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+  }
+  if (fine && !reduce) {
+    document.querySelectorAll(".cert").forEach(el => tilt(el, 8));
+    const pt = document.querySelector(".portrait"); if (pt) tilt(pt, 6);
+  }
+
+  // results count up when they appear (99.1%, 1.7 mm, 760)
+  const nums = document.querySelectorAll(".results b");
+  if (!reduce && "IntersectionObserver" in window) {
+    const co = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; co.unobserve(e.target);
+      const el = e.target, txt = el.textContent, m = txt.match(/[\d.]+/);
+      if (!m) return;
+      const end = parseFloat(m[0]), dec = (m[0].split(".")[1] || "").length, t0 = performance.now(), dur = 1100;
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / dur), v = end * (1 - Math.pow(1 - k, 3));
+        el.textContent = txt.replace(m[0], v.toFixed(dec));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: .6 });
+    nums.forEach(n => co.observe(n));
+  }
 }
 </script>
 </body>
